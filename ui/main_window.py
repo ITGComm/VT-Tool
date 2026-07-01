@@ -26,11 +26,12 @@ from PySide6.QtGui import QColor, QBrush, QAction
 
 from core.scanner import scan_photos
 from core.filename_parser import extract_structure_id
-from core.app_logger import log_to_file
+from core.app_logger import info, warning, error
 from core.app_settings import load_settings, save_settings
 
 
 UI_FILE = Path("VT Transfer Tool interface.ui")
+
 
 upload_state = {
     "running": False,
@@ -40,7 +41,6 @@ upload_state = {
     "uploaded": 0,
     "failed": 0,
     "total": 0,
-    "retry_failed_only": False,
     "retry_rows": [],
     "started_at": None,
 }
@@ -55,8 +55,13 @@ def load_window():
     return window
 
 
-def log_message(window, message):
-    text = log_to_file(message)
+def log_message(window, message, level="INFO"):
+    if level == "WARNING":
+        text = warning(message)
+    elif level == "ERROR":
+        text = error(message)
+    else:
+        text = info(message)
 
     if hasattr(window, "logTextBox"):
         window.logTextBox.appendPlainText(text)
@@ -93,7 +98,7 @@ def configure_table(window):
     table.setSortingEnabled(True)
     table.setColumnHidden(4, True)
     table.resizeColumnsToContents()
-    table.setSelectionBehavior(table.SelectRows)
+    table.setSelectionBehavior(QAbstractItemView.SelectRows)
     table.setContextMenuPolicy(Qt.CustomContextMenu)
     table.customContextMenuRequested.connect(lambda pos: show_table_menu(window, pos))
 
@@ -170,7 +175,7 @@ def start_mock_upload(window):
     total_rows = window.uploadTable.rowCount()
 
     if total_rows == 0:
-        log_message(window, "No photos in queue. Choose a folder first.")
+        log_message(window, "No photos in queue. Choose a folder first.", "WARNING")
         return
 
     rows = list(range(total_rows))
@@ -183,7 +188,6 @@ def start_mock_upload(window):
         "uploaded": 0,
         "failed": 0,
         "total": len(rows),
-        "retry_failed_only": False,
         "retry_rows": rows,
         "started_at": datetime.now(),
     })
@@ -206,7 +210,7 @@ def retry_failed(window):
             failed_rows.append(row)
 
     if not failed_rows:
-        log_message(window, "No failed rows to retry.")
+        log_message(window, "No failed rows to retry.", "WARNING")
         return
 
     upload_state.update({
@@ -217,7 +221,6 @@ def retry_failed(window):
         "uploaded": 0,
         "failed": 0,
         "total": len(failed_rows),
-        "retry_failed_only": True,
         "retry_rows": failed_rows,
         "started_at": datetime.now(),
     })
@@ -266,7 +269,7 @@ def process_next_upload(window):
     if structure == "Not Found" or (status_item and status_item.text() == "Missing ID"):
         set_status(window, row, "Failed")
         upload_state["failed"] += 1
-        log_message(window, f"Skipped {photo}: missing 6-digit ID.")
+        log_message(window, f"Skipped {photo}: missing 6-digit ID.", "WARNING")
     else:
         set_status(window, row, "Uploaded")
         upload_state["uploaded"] += 1
@@ -287,7 +290,7 @@ def process_next_upload(window):
 
 def pause_upload(window):
     if not upload_state["running"]:
-        log_message(window, "No upload currently running.")
+        log_message(window, "No upload currently running.", "WARNING")
         return
 
     upload_state["paused"] = not upload_state["paused"]
@@ -296,7 +299,7 @@ def pause_upload(window):
 
 def stop_upload(window):
     if not upload_state["running"]:
-        log_message(window, "No upload currently running.")
+        log_message(window, "No upload currently running.", "WARNING")
         return
 
     upload_state["stopped"] = True
@@ -324,7 +327,7 @@ def show_session_summary(window):
 
 def export_csv(window):
     if window.uploadTable.rowCount() == 0:
-        log_message(window, "Nothing to export.")
+        log_message(window, "Nothing to export.", "WARNING")
         return
 
     default_name = f"VT_Upload_Report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
@@ -510,7 +513,7 @@ class DropHandler(QObject):
                     event.acceptProposedAction()
                     return True
 
-                log_message(self.window, "Dropped item is not a folder.")
+                log_message(self.window, "Dropped item is not a folder.", "WARNING")
 
             return True
 

@@ -2,9 +2,9 @@ import re
 
 
 def extract_structure_id(filename):
-    match = re.search(r"\d{6}", filename)
+    match = re.search(r"(?<!\d)(\d{6})(?!\d)", filename)
 
     if not match:
         return None
 
-    return match.group(0)
+    return match.group(1)
