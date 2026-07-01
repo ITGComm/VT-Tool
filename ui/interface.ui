@@ -1,0 +1,92 @@
+QMainWindow {
+    background-color: #111827;
+}
+
+QWidget {
+    font-family: Segoe UI;
+    font-size: 10pt;
+    color: #E5E7EB;
+}
+
+QGroupBox {
+    background-color: #1F2937;
+    border: 1px solid #374151;
+    border-radius: 10px;
+    margin-top: 18px;
+    padding: 14px;
+    font-weight: 600;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 14px;
+    padding: 0 6px;
+    color: #93C5FD;
+}
+
+QLineEdit {
+    background-color: #111827;
+    border: 1px solid #4B5563;
+    border-radius: 7px;
+    padding: 8px;
+    color: #F9FAFB;
+}
+
+QPushButton {
+    background-color: #2563EB;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-weight: 600;
+}
+
+QPushButton:hover {
+    background-color: #1D4ED8;
+}
+
+QPushButton:pressed {
+    background-color: #1E40AF;
+}
+
+QTableWidget {
+    background-color: #111827;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    gridline-color: #374151;
+    color: #E5E7EB;
+}
+
+QHeaderView::section {
+    background-color: #374151;
+    color: #F9FAFB;
+    padding: 8px;
+    border: none;
+    font-weight: 600;
+}
+
+QPlainTextEdit {
+    background-color: #0B1220;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    padding: 8px;
+    color: #D1D5DB;
+}
+
+QProgressBar {
+    background-color: #111827;
+    border: 1px solid #374151;
+    border-radius: 8px;
+    text-align: center;
+    color: #F9FAFB;
+}
+
+QProgressBar::chunk {
+    background-color: #22C55E;
+    border-radius: 8px;
+}
+
+QLabel {
+    color: #E5E7EB;
+    font-weight: 600;
+}
